@@ -46,3 +46,15 @@ Free launch news stack (no paid news API): **local feeds** (headline, link and p
 5. "Report this trend" currently hides the trend for that user only; it does not reach a server-side blocklist yet.
 6. Confirm the name (trademarks, domain), the Figtree license text, and add GeoNames attribution (already on the privacy page).
 7. The daily digest is not built.
+
+## Deploying (Vercel)
+
+1. Import the GitHub repo at vercel.com/new (framework: Next.js, defaults are fine).
+2. Environment variables (Project Settings, Environment Variables, Production):
+   - `ENABLE_GOOGLE_NEWS` = `false`
+   - `TICKETMASTER_API_KEY` = your Consumer Key (optional; events are off without it)
+   - `NEXT_PUBLIC_SITE_URL` = the production URL, for example `https://nearswell.vercel.app` (read at build time: set it, then redeploy)
+   - Leave `ALLOW_UNVERIFIED_FEEDS` unset so only feeds with checked terms run in production.
+3. `next.config.ts` ships `data/places.json` and `data/feeds.json` with every server route (`outputFileTracingIncludes`); confirm `/api/places?q=Austin` returns results after the first deploy.
+4. The cache and the rate limiter live in each serverless instance's memory, so limits and cache hits are per instance. Use Redis or Upstash if that matters.
+5. Vercel's Hobby plan is for non-commercial use only; move to Pro before adding ads or charging.
