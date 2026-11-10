@@ -21,10 +21,12 @@ npm run build && npm start   # production
 
 | Scope | Sources |
 |---|---|
-| Nearby (radius) | News (licensed API, or Google News geo feeds in dev) for the biggest towns inside the radius, GDELT, a few state search trends only if local news backs them. Thin data auto-widens to 60 km and says so. |
-| City | Google News geo feed, GDELT |
-| State | Google Trends (US states, verified), Google News search, GDELT |
+| Nearby (radius) | Curated local-outlet RSS feeds (`data/feeds.json`), GDELT, NWS weather alerts (US), Ticketmaster events (needs a key), News (licensed API, or Google News geo feeds in dev) for the biggest towns inside the radius, a few state search trends only if local news backs them. Thin data auto-widens to 60 km and says so. |
+| City | Local feeds, GDELT, NWS alerts, Ticketmaster events, Google News geo feed (dev only) |
+| State | Google Trends (US states, verified), state-level local feeds of the same state, Google News search, GDELT |
 | Country | Google Trends, Google News top stories |
+
+Free launch news stack (no paid news API): **local feeds** (headline, link and publisher name only; `data/feeds.json`, check them with `npm run feeds:check`), **GDELT**, **NWS alerts** (`api.weather.gov`, no key, Moderate severity and up) and **Ticketmaster** (free key, `TICKETMASTER_API_KEY`). Local feeds match a place within a 30 km metro reach (or the radius if larger). Ticketmaster uses the `geoPoint` geohash filter.
 
 - **Dedupe:** canonical URLs, publisher identity, and headline token overlap (Jaccard / containment). Light rewrites merge; heavy paraphrases do not (that needs embeddings).
 - **Family-safe:** domain blocklist, adult and profanity matching (`obscenity`), always-blocked self-harm topics, optional "hide sensitive news", optional OpenAI moderation that fails closed.
@@ -33,9 +35,14 @@ npm run build && npm start   # production
 ## Before a public launch
 
 1. **News licensing.** Google News RSS is for personal, non-commercial use. Set `NEWS_API_PROVIDER` (`gnews` or `newsdata`) and `NEWS_API_KEY` and it switches off automatically; the adapter is `src/lib/sources/licensedNews.ts`. Confirm the vendor's commercial terms and plan (free tiers are usually dev-only), and check the first real response, since the parsers were tested on sample data only. News APIs search by place name, so Nearby results are keyword matches on town names, not geotagged. Paid plans meter requests: results cache 30 minutes and Nearby queries only the three biggest towns. Google Trends RSS is informal too.
+1a. **Free stack for launch.** Set `ENABLE_GOOGLE_NEWS=false` in production (Google News RSS, GNews free and NewsData free all forbid public or commercial use).
+   - **Feed terms:** every feed in `data/feeds.json` has a `termsStatus`. On 2026-11-09 only Austin Monitor is `checked` (its republishing guidelines allow republishing with credit and a link, and no ads against the story; headline use is read as a subset, a judgment call). The other 10 are `unverified`: their terms are personal or non-commercial only, no terms were found, or the terms page returned 403/404. Get written permission or drop a feed before launch. The app shows only headline, link and publisher name.
+   - **Ticketmaster:** the terms forbid deriving revenue from the API and caching Event Content beyond a reasonable period. Default quota is 5,000 calls a day, 5 per second. Re-read the terms before adding ads. The `YYYY-MM-DDTHH:mm:ssZ` date format and the `geoPoint` filter are not yet checked against a live response.
+   - **GDELT:** commercial use is allowed at no fee; credit the GDELT Project and link to https://www.gdeltproject.org/ (per gdeltproject.org/about.html, read 2026-11-09). Show that credit in the UI before launch.
+   - **NWS:** US government data, no key; send a descriptive User-Agent.
 2. GDELT allows one request per 5 seconds; this app queues and caches, but it is best-effort.
 3. The cache is in memory per process. Use Redis/Upstash when running several instances.
 4. Add rate limiting on `/api/*` and bot protection if abuse appears.
 5. "Report this trend" currently hides the trend for that user only; it does not reach a server-side blocklist yet.
 6. Confirm the name (trademarks, domain), the Figtree license text, and add GeoNames attribution (already on the privacy page).
-7. Events (Ticketmaster) and the daily digest are not built.
+7. The daily digest is not built.
