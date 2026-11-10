@@ -21,13 +21,15 @@
 - Production gate: `usableFeeds()` in `localFeeds.ts` keeps only `termsStatus: "checked"` feeds when NODE_ENV=production; unverified feeds run in development; `ALLOW_UNVERIFIED_FEEDS=true|false` overrides. +3 tests. Documented in README and `.env.example`.
 - Open-license feed research (agent): 1 candidate found, none kept. NWS Texas alerts Atom feed (public domain per weather.gov/disclaimer) works, but its item links go to raw `api.weather.gov` JSON, not a readable page, so it was not added. Rejected: gov.texas.gov (no commercial use), Dallas City News (all rights reserved), Texas Observer (terms page 403), Texas Standard, Dallas PD blog, UT News, AgriLife, Houston Public Media (no reuse terms found), TxDOT, DPS, TDEM, Comptroller, Travis County, Dallas County (no working feed URL).
 
+- State-scope NWS alerts: `nwsStateAlerts()` queries `api.weather.gov/alerts/active?area=<state>` (US only, 2-letter state code, Moderate+ severity, ranked by severity, max 15, 5 min cache), scope "state". Each alert links to its issuing office page (`properties.web`, weather.gov hosts only) or to the NWS alerts map when that is missing or a bare homepage. Wired into the state branch of `gather()` as `weather-alerts`. +6 tests. Live Texas probe: `weather-alerts` in sourcesUsed and "Flood Warning for Mason, TX" in the top 10.
+
 ## In progress
 - Nothing.
 
 ## Next
 - Make tap targets at least 44 px (scope tabs 39 px, Adjust 19 px).
 - First load of a place is slow on a cold server (about 15-20 s): GDELT is queued with a 5.2 s gap. Consider returning local-feed results without waiting for GDELT.
-- Production currently has zero local feeds (none `checked`). Options: add open-license or government feeds with human-readable links, or later get written permission. A state-scope NWS alerts source could reuse `nwsAlerts.ts` with a readable link.
+- Production currently has zero local feeds (none `checked`). Options: add open-license or government feeds with human-readable links, or later get written permission. State scope now has NWS alerts (see Done).
 
 ## Blocked
 - `TICKETMASTER_API_KEY` not supplied: live Ticketmaster call (date format `YYYY-MM-DDTHH:mm:ssZ`, `geoPoint`) not verified.
@@ -57,3 +59,4 @@
 - 2026-11-09 Browser check: Austin nearby 25 km first load took roughly 15-20 s (cold server, GDELT queue); results listed 10 trends. Tab buttons (Nearby/City/State/Country) are 39 px tall and the Adjust button is 19 px tall, below the usual 44 px touch target. No visual review: screenshots were not available.
 - 2026-11-09 Production-mode server e2e (`next start`, unverified feeds off): Austin city returned no trends and sources [] (GDELT answered HTTP 429 at the time, so nothing else supplied data); Austin nearby 25 km returned only google-trends; state scope worked with the NWS row present (then removed). Gate unit tests pass. tsc, eslint clean; vitest 8 files passed / 1 skipped, 79 tests passed / 2 skipped.
 - Observed: GDELT answered HTTP 429 to this machine at about 20:48 and again at about 21:30 and 21:36 after repeated testing (not probed in between). With no local feeds in production, GDELT is the main local-news source, so its availability decides whether a place shows anything. Not solved.
+- 2026-11-09 State NWS alerts: tsc, eslint clean; vitest 8 files passed / 1 skipped, 85 tests passed / 2 skipped. Live Texas state probe (temporary test, not committed): sources google-trends, local-feeds, weather-alerts; gdelt failed (429). Not checked: that every alert office link resolves (one sample alert had only the weather.gov homepage as web). The state top 10 was mostly sports items from Google Trends.

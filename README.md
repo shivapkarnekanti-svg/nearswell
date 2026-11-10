@@ -23,7 +23,7 @@ npm run build && npm start   # production
 |---|---|
 | Nearby (radius) | Curated local-outlet RSS feeds (`data/feeds.json`), GDELT, NWS weather alerts (US), Ticketmaster events (needs a key), News (licensed API, or Google News geo feeds in dev) for the biggest towns inside the radius, a few state search trends only if local news backs them. Thin data auto-widens to 60 km and says so. |
 | City | Local feeds, GDELT, NWS alerts, Ticketmaster events, Google News geo feed (dev only) |
-| State | Google Trends (US states, verified), state-level local feeds of the same state, Google News search, GDELT |
+| State | Google Trends (US states, verified), NWS weather alerts for the whole state (US, Moderate and up, linked to the issuing NWS office page), state-level local feeds of the same state, Google News search, GDELT |
 | Country | Google Trends, Google News top stories |
 
 Free launch news stack (no paid news API): **local feeds** (headline, link and publisher name only; `data/feeds.json`, check them with `npm run feeds:check`), **GDELT**, **NWS alerts** (`api.weather.gov`, no key, Moderate severity and up) and **Ticketmaster** (free key, `TICKETMASTER_API_KEY`). Local feeds match a place within a 30 km metro reach (or the radius if larger). Ticketmaster uses the `geoPoint` geohash filter.

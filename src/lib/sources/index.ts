@@ -5,7 +5,7 @@ import { googleNewsGeo, googleNewsTop } from "./googleNews";
 import { googleTrends } from "./googleTrends";
 import { licensedNewsGeo, licensedNewsTop } from "./licensedNews";
 import { localFeeds } from "./localFeeds";
-import { nwsAlerts } from "./nwsAlerts";
+import { nwsAlerts, nwsStateAlerts } from "./nwsAlerts";
 import { ticketmasterEvents } from "./ticketmaster";
 
 export interface GatherResult {
@@ -47,6 +47,7 @@ export async function gather(place: Place, scope: Scope, km: number): Promise<Ga
     const region = place.admin1 || place.country;
     newsGeo(region, "state");
     jobs.push({ name: "local-feeds", run: localFeeds(place, "state", km) });
+    jobs.push({ name: "weather-alerts", run: nwsStateAlerts(place.lat, place.lon, place.admin1Code, cc) });
     jobs.push({ name: "gdelt", run: gdeltArticles(`"${region}" ${place.admin1 ? place.country : ""}`.trim(), "state", 25, region) });
   } else if (scope === "city") {
     newsGeo(cityQuery(place), "local");
