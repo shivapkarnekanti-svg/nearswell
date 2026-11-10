@@ -1,6 +1,9 @@
+import { limitRequest } from "@/lib/ratelimit";
 import { searchPlaces, slugOf } from "@/lib/geo";
 
 export async function GET(request: Request) {
+  const limited = limitRequest(request, "places", { limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
   const q = new URL(request.url).searchParams.get("q") ?? "";
   const places = searchPlaces(q.slice(0, 60)).map((p) => ({
     name: p.name,

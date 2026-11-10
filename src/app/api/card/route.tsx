@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { limitRequest } from "@/lib/ratelimit";
 import { getTrends } from "@/lib/trends";
 import { QuerySchema } from "@/lib/types";
 
@@ -13,6 +14,8 @@ const medium = await readFile(join(fontDir, "figtree-latin-500-normal.woff"));
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://nearswell.app").replace(/^https?:\/\//, "");
 
 export async function GET(request: Request) {
+  const limited = limitRequest(request, "card", { limit: 20, windowMs: 60_000 });
+  if (limited) return limited;
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const parsed = QuerySchema.safeParse(params);
   if (!parsed.success) return new Response("Invalid query", { status: 400 });

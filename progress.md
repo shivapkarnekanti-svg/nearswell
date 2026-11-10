@@ -15,10 +15,15 @@
 - Staleness: `feeds:check` flags STALE feeds (newest item over 30 days, `--max-age-days=N`) and exits 1; `localFeeds` drops items older than 7 days (undated kept); frozen `austin-monitor` row removed from `data/feeds.json` (10 feeds left). +1 test.
 - GDELT credit and link added to the privacy page ("Where trends come from"); the source list there now matches the production stack (no Google News). README updated.
 
+- Rate limiting: in-memory fixed window per route+client on `/api/trends` (30/min), `/api/places` (60/min), `/api/card` (20/min); 429 `{error:"rate_limited"}` + `Retry-After`. Client IP from x-forwarded-for / x-real-ip (Next 15+ removed `request.ip`); callers without those headers share one bucket with a 10x allowance. +8 tests.
+- Phone-width browser check (375x812, built-in browser, DOM-based; screenshots timed out): landing, search, Austin results and privacy page render with no horizontal overflow; GDELT link present on privacy page.
+
 ## In progress
 - Nothing.
 
 ## Next
+- Make tap targets at least 44 px (scope tabs 39 px, Adjust 19 px).
+- First load of a place is slow on a cold server (about 15-20 s): GDELT is queued with a 5.2 s gap. Consider returning local-feed results without waiting for GDELT.
 - Get written permission from the 10 publishers, or drop their feeds, before launch (none is `checked` now).
 
 ## Blocked
@@ -45,3 +50,5 @@
 - Unverified: GDELT showed in `failedSources` on later calls (likely its 1 request per 5 s limit after repeated test calls; cause not confirmed). Ticketmaster and NWS were not exercised live (no key; NWS has no alerts to show unless active). With Google News on, results mixed in google-news.
 - 2026-11-09 After GDELT fix: tsc clean, eslint clean, full vitest 7 files passed / 1 skipped, 67 tests passed / 2 skipped. Live Austin city probe (temporary test, not committed) looked on-topic. Full build and server e2e not re-run after this change.
 - 2026-11-09 After steps 1-3: tsc clean, eslint clean, vitest 7 files passed / 1 skipped, 68 tests passed / 2 skipped. `feeds:check` 10/10 ok, exit 0; with `--max-age-days=0.1` it printed STALE rows and exited 1. `npm run build` OK. Server e2e (`ENABLE_GOOGLE_NEWS=false`, port 3187): Austin city, Austin nearby 25 km and Lockhart nearby 5 km all HTTP 200 with 10 trends, local-feeds in sourcesUsed, no bad titles or links; `/` and `/privacy` 200; privacy HTML contains the GDELT link and credit. GDELT showed as failed on all three calls because it answered HTTP 429 (confirmed with a direct request): temporary rate limit from repeated testing, not a code fault; the GDELT-filtered output was last seen working in the earlier probe. UI not viewed in a browser.
+- 2026-11-09 Rate limiting: tsc, eslint clean; vitest 8 files passed / 1 skipped, 76 tests passed / 2 skipped. Built server: 33 calls to `/api/trends` with one x-forwarded-for: 30 x 400 (bad lat) then 3 x 429 with retry-after; a second client still got 400.
+- 2026-11-09 Browser check: Austin nearby 25 km first load took roughly 15-20 s (cold server, GDELT queue); results listed 10 trends. Tab buttons (Nearby/City/State/Country) are 39 px tall and the Adjust button is 19 px tall, below the usual 44 px touch target. No visual review: screenshots were not available.

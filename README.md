@@ -42,7 +42,7 @@ Free launch news stack (no paid news API): **local feeds** (headline, link and p
    - **NWS:** US government data, no key; send a descriptive User-Agent.
 2. GDELT allows one request per 5 seconds; this app queues and caches, but it is best-effort.
 3. The cache is in memory per process. Use Redis/Upstash when running several instances.
-4. Add rate limiting on `/api/*` and bot protection if abuse appears.
+4. Add bot protection if abuse appears. Rate limiting on `/api/trends`, `/api/places` and `/api/card` is built in (`src/lib/ratelimit.ts`), but it is in memory per process: use a shared store like Redis/Upstash when running several instances. The client IP comes from `x-forwarded-for` (Next.js 16 has no `request.ip`), which is only trustworthy behind a proxy that sets it.
 5. "Report this trend" currently hides the trend for that user only; it does not reach a server-side blocklist yet.
 6. Confirm the name (trademarks, domain), the Figtree license text, and add GeoNames attribution (already on the privacy page).
 7. The daily digest is not built.
