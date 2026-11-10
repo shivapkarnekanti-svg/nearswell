@@ -18,13 +18,16 @@
 - Rate limiting: in-memory fixed window per route+client on `/api/trends` (30/min), `/api/places` (60/min), `/api/card` (20/min); 429 `{error:"rate_limited"}` + `Retry-After`. Client IP from x-forwarded-for / x-real-ip (Next 15+ removed `request.ip`); callers without those headers share one bucket with a 10x allowance. +8 tests.
 - Phone-width browser check (375x812, built-in browser, DOM-based; screenshots timed out): landing, search, Austin results and privacy page render with no horizontal overflow; GDELT link present on privacy page.
 
+- Production gate: `usableFeeds()` in `localFeeds.ts` keeps only `termsStatus: "checked"` feeds when NODE_ENV=production; unverified feeds run in development; `ALLOW_UNVERIFIED_FEEDS=true|false` overrides. +3 tests. Documented in README and `.env.example`.
+- Open-license feed research (agent): 1 candidate found, none kept. NWS Texas alerts Atom feed (public domain per weather.gov/disclaimer) works, but its item links go to raw `api.weather.gov` JSON, not a readable page, so it was not added. Rejected: gov.texas.gov (no commercial use), Dallas City News (all rights reserved), Texas Observer (terms page 403), Texas Standard, Dallas PD blog, UT News, AgriLife, Houston Public Media (no reuse terms found), TxDOT, DPS, TDEM, Comptroller, Travis County, Dallas County (no working feed URL).
+
 ## In progress
 - Nothing.
 
 ## Next
 - Make tap targets at least 44 px (scope tabs 39 px, Adjust 19 px).
 - First load of a place is slow on a cold server (about 15-20 s): GDELT is queued with a 5.2 s gap. Consider returning local-feed results without waiting for GDELT.
-- Get written permission from the 10 publishers, or drop their feeds, before launch (none is `checked` now).
+- Production currently has zero local feeds (none `checked`). Options: add open-license or government feeds with human-readable links, or later get written permission. A state-scope NWS alerts source could reuse `nwsAlerts.ts` with a readable link.
 
 ## Blocked
 - `TICKETMASTER_API_KEY` not supplied: live Ticketmaster call (date format `YYYY-MM-DDTHH:mm:ssZ`, `geoPoint`) not verified.
@@ -52,3 +55,5 @@
 - 2026-11-09 After steps 1-3: tsc clean, eslint clean, vitest 7 files passed / 1 skipped, 68 tests passed / 2 skipped. `feeds:check` 10/10 ok, exit 0; with `--max-age-days=0.1` it printed STALE rows and exited 1. `npm run build` OK. Server e2e (`ENABLE_GOOGLE_NEWS=false`, port 3187): Austin city, Austin nearby 25 km and Lockhart nearby 5 km all HTTP 200 with 10 trends, local-feeds in sourcesUsed, no bad titles or links; `/` and `/privacy` 200; privacy HTML contains the GDELT link and credit. GDELT showed as failed on all three calls because it answered HTTP 429 (confirmed with a direct request): temporary rate limit from repeated testing, not a code fault; the GDELT-filtered output was last seen working in the earlier probe. UI not viewed in a browser.
 - 2026-11-09 Rate limiting: tsc, eslint clean; vitest 8 files passed / 1 skipped, 76 tests passed / 2 skipped. Built server: 33 calls to `/api/trends` with one x-forwarded-for: 30 x 400 (bad lat) then 3 x 429 with retry-after; a second client still got 400.
 - 2026-11-09 Browser check: Austin nearby 25 km first load took roughly 15-20 s (cold server, GDELT queue); results listed 10 trends. Tab buttons (Nearby/City/State/Country) are 39 px tall and the Adjust button is 19 px tall, below the usual 44 px touch target. No visual review: screenshots were not available.
+- 2026-11-09 Production-mode server e2e (`next start`, unverified feeds off): Austin city returned no trends and sources [] (GDELT answered HTTP 429 at the time, so nothing else supplied data); Austin nearby 25 km returned only google-trends; state scope worked with the NWS row present (then removed). Gate unit tests pass. tsc, eslint clean; vitest 8 files passed / 1 skipped, 79 tests passed / 2 skipped.
+- Observed: GDELT kept answering HTTP 429 to this machine for 25+ minutes after repeated testing. With no local feeds in production, GDELT is the main local-news source, so its availability decides whether a place shows anything. Not solved.

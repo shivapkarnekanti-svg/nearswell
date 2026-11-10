@@ -28,8 +28,17 @@ const PER_FEED = 15;
 const MAX_AGE_MS = 7 * 24 * 3_600_000;
 const WEIGHT: Record<Feed["kind"], number> = { news: 1, tv: 1, radio: 1, gov: 1.2, police: 1 };
 
+/**
+ * Only feeds whose terms were checked may run in production. Unverified feeds (personal-use or
+ * unknown terms) stay available in development, or anywhere when ALLOW_UNVERIFIED_FEEDS=true.
+ */
+export function usableFeeds(feeds: Feed[], env: Record<string, string | undefined> = process.env): Feed[] {
+  const allowUnverified = env.ALLOW_UNVERIFIED_FEEDS === "true" || (env.ALLOW_UNVERIFIED_FEEDS !== "false" && env.NODE_ENV !== "production");
+  return allowUnverified ? feeds : feeds.filter((f) => f.termsStatus === "checked");
+}
+
 let registry: Feed[] | null = null;
-export function loadFeeds(): Feed[] {
+function loadAllFeeds(): Feed[] {
   if (!registry) {
     try {
       const raw = JSON.parse(readFileSync(join(process.cwd(), "data", "feeds.json"), "utf8")) as { feeds?: Feed[] };
@@ -40,6 +49,8 @@ export function loadFeeds(): Feed[] {
   }
   return registry;
 }
+
+export const loadFeeds = (): Feed[] => usableFeeds(loadAllFeeds());
 
 /** Which registry feeds speak for this place at this scope, with the distance to the outlet's city. */
 export function selectFeeds(feeds: Feed[], place: Pick<Place, "lat" | "lon" | "admin1Code" | "countryCode">, scope: Scope, km: number) {

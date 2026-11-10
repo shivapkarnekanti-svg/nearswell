@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Place } from "../types";
-import { localFeeds, selectFeeds, type Feed } from "./localFeeds";
+import { localFeeds, selectFeeds, usableFeeds, type Feed } from "./localFeeds";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -65,6 +65,25 @@ describe("selectFeeds", () => {
 
   it("skips city feeds without coordinates", () => {
     expect(selectFeeds([feed({ id: "nocoords" })], austin, "city", 25)).toEqual([]);
+  });
+});
+
+describe("usableFeeds", () => {
+  const mixed = [feed({ id: "u1" }), feed({ id: "c1", termsStatus: "checked" })];
+
+  it("production keeps only checked feeds", () => {
+    expect(usableFeeds(mixed, { NODE_ENV: "production" }).map((f) => f.id)).toEqual(["c1"]);
+  });
+
+  it("development and test keep every feed", () => {
+    expect(usableFeeds(mixed, { NODE_ENV: "development" })).toHaveLength(2);
+    expect(usableFeeds(mixed, { NODE_ENV: "test" })).toHaveLength(2);
+    expect(usableFeeds(mixed, {})).toHaveLength(2);
+  });
+
+  it("ALLOW_UNVERIFIED_FEEDS overrides in both directions", () => {
+    expect(usableFeeds(mixed, { NODE_ENV: "production", ALLOW_UNVERIFIED_FEEDS: "true" })).toHaveLength(2);
+    expect(usableFeeds(mixed, { NODE_ENV: "development", ALLOW_UNVERIFIED_FEEDS: "false" }).map((f) => f.id)).toEqual(["c1"]);
   });
 });
 
