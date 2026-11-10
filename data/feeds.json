@@ -1,0 +1,18 @@
+{
+  "_readme": "Curated local news feeds. Each URL answered with a feed on 2026-11-09. termsStatus 'unverified' means nobody has read that publisher's terms yet: confirm that headline + link + attribution is allowed, then set it to 'checked' and fill termsCheckedOn. Run `npm run feeds:check` to find dead feeds. Add a city by adding rows with its lat/lon.",
+  "feeds": [
+    { "id": "kxan", "name": "KXAN", "url": "https://www.kxan.com/news/local/feed/", "kind": "tv", "level": "city", "city": "Austin", "admin1Code": "TX", "countryCode": "US", "lat": 30.2672, "lon": -97.7431, "termsStatus": "unverified" },
+    { "id": "kvue", "name": "KVUE", "url": "https://www.kvue.com/feeds/syndication/rss/news/local", "kind": "tv", "level": "city", "city": "Austin", "admin1Code": "TX", "countryCode": "US", "lat": 30.2672, "lon": -97.7431, "termsStatus": "unverified" },
+    { "id": "kut", "name": "KUT", "url": "https://www.kut.org/austin.rss", "kind": "radio", "level": "city", "city": "Austin", "admin1Code": "TX", "countryCode": "US", "lat": 30.2672, "lon": -97.7431, "termsStatus": "unverified" },
+    { "id": "austin-monitor", "name": "Austin Monitor", "url": "https://www.austinmonitor.com/feed/", "kind": "news", "level": "city", "city": "Austin", "admin1Code": "TX", "countryCode": "US", "lat": 30.2672, "lon": -97.7431, "termsStatus": "unverified" },
+
+    { "id": "wfaa", "name": "WFAA", "url": "https://www.wfaa.com/feeds/syndication/rss/news/local", "kind": "tv", "level": "city", "city": "Dallas", "admin1Code": "TX", "countryCode": "US", "lat": 32.7767, "lon": -96.797, "termsStatus": "unverified" },
+    { "id": "nbcdfw", "name": "NBC 5 Dallas-Fort Worth", "url": "https://www.nbcdfw.com/news/local/?rss=y", "kind": "tv", "level": "city", "city": "Dallas", "admin1Code": "TX", "countryCode": "US", "lat": 32.7767, "lon": -96.797, "termsStatus": "unverified" },
+    { "id": "fox4", "name": "FOX 4 Dallas-Fort Worth", "url": "https://www.fox4news.com/rss/category/news", "kind": "tv", "level": "city", "city": "Dallas", "admin1Code": "TX", "countryCode": "US", "lat": 32.7767, "lon": -96.797, "termsStatus": "unverified" },
+    { "id": "cbs-texas", "name": "CBS News Texas", "url": "https://www.cbsnews.com/texas/latest/rss/main", "kind": "tv", "level": "city", "city": "Dallas", "admin1Code": "TX", "countryCode": "US", "lat": 32.7767, "lon": -96.797, "termsStatus": "unverified" },
+    { "id": "dmagazine", "name": "D Magazine", "url": "https://www.dmagazine.com/feed/", "kind": "news", "level": "city", "city": "Dallas", "admin1Code": "TX", "countryCode": "US", "lat": 32.7767, "lon": -96.797, "termsStatus": "unverified" },
+    { "id": "dallas-observer", "name": "Dallas Observer", "url": "https://www.dallasobserver.com/dallas/Rss.xml", "kind": "news", "level": "city", "city": "Dallas", "admin1Code": "TX", "countryCode": "US", "lat": 32.7767, "lon": -96.797, "termsStatus": "unverified" },
+
+    { "id": "texas-tribune", "name": "The Texas Tribune", "url": "https://www.texastribune.org/feeds/main/", "kind": "news", "level": "state", "admin1Code": "TX", "countryCode": "US", "termsStatus": "unverified" }
+  ]
+}

@@ -1,0 +1,1 @@
+while ($true) { $o = Get-CimInstance Win32_OperatingSystem; $pct = [math]::Round(100*$o.FreePhysicalMemory/$o.TotalVisibleMemorySize); $gb = [math]::Round($o.FreePhysicalMemory/1MB,1); if ($pct -lt 20 -or $gb -lt 2.5) { "$(Get-Date -f HH:mm:ss) LOW free=${gb}GB (${pct}%)" }; Start-Sleep 30 }
