@@ -6,11 +6,18 @@
 - WP-A: 42 unit tests (rss, localFeeds, nwsAlerts, ticketmaster). Sources suite: 5 files / 50 tests pass. Fixed `prefer-const` lint in `ticketmaster.ts` geohash.
 - WP-C: feed terms research recorded in `data/feeds.json`.
 
+- WP-B: `scripts/check-feeds.mjs`, `npm run feeds:check`, `src/lib/live.smoke.test.ts` (RUN_LIVE, 2 calls).
+- Docs: README and `.env.example` updated.
+- Bug found in e2e and fixed: raw `&#039;` in feed titles; `rss.ts` now decodes entities (+1 test).
+
 ## In progress
-- WP-B: `scripts/check-feeds.mjs`, `feeds:check`, `src/lib/live.smoke.test.ts` (agent running).
+- Nothing.
 
 ## Next
-- Wave 2: full gates, docs (README, .env.example), quick e2e, full e2e.
+- Fix GDELT off-topic matches: city "Austin" gets national stories (Florida jet crash, UConn game) ranked first because they have many syndicated sources. Pre-existing `gdelt.ts` query behavior, not touched this session.
+- `feeds:check` does not flag stale feeds. `austin-monitor` returns 12 items but the newest is 369 days old, and it is the only feed with `termsStatus: "checked"`. Consider dropping it or adding a staleness limit.
+- Get written permission from the other 10 publishers, or drop their feeds, before launch.
+- Show the GDELT credit and link in the UI.
 
 ## Blocked
 - `TICKETMASTER_API_KEY` not supplied: live Ticketmaster call (date format `YYYY-MM-DDTHH:mm:ssZ`, `geoPoint`) not verified.
@@ -29,3 +36,8 @@
 - 2026-11-09 `npx tsc --noEmit` on untouched new source files: clean.
 - 2026-11-09 `npx vitest run --maxWorkers=2 src/lib/sources`: 5 files, 50 tests pass.
 - 2026-11-09 `npx eslint src/lib/sources`: clean after fix.
+- 2026-11-09 Gates: `npx tsc --noEmit` clean; `npx eslint src scripts` clean; `npx vitest run --maxWorkers=2`: 6 files passed, 1 skipped (live), 61 tests passed, 2 skipped.
+- 2026-11-09 `npm run feeds:check` (agent): 11/11 feeds HTTP 200 with items, exit 0 (austin-monitor newest item 369 days old).
+- 2026-11-09 Quick e2e `RUN_LIVE=1 npx vitest run src/lib/live.smoke.test.ts`: 2/2 pass in 44s (Austin city, `local-feeds` in sourcesUsed; Lockhart nearby 5 km returns data).
+- 2026-11-09 Full e2e: `npm run build` OK (twice); `next start -p 3187` with `ENABLE_GOOGLE_NEWS=false` (port 3100 was already taken by another process, left alone). `/api/trends` for Austin city, Austin nearby 25 km and Lockhart nearby 5 km (widened to 60 km): HTTP 200, 10 trends each, `local-feeds` in sourcesUsed, no empty titles, no non-http(s) links, no raw entities after the fix. `/` and `/privacy` HTTP 200. UI not viewed in a browser.
+- Unverified: GDELT showed in `failedSources` on later calls (likely its 1 request per 5 s limit after repeated test calls; cause not confirmed). Ticketmaster and NWS were not exercised live (no key; NWS has no alerts to show unless active). With Google News on, results mixed in google-news.
