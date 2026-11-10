@@ -23,16 +23,20 @@
 
 - State-scope NWS alerts: `nwsStateAlerts()` queries `api.weather.gov/alerts/active?area=<state>` (US only, 2-letter state code, Moderate+ severity, ranked by severity, max 15, 5 min cache), scope "state". Each alert links to its issuing office page (`properties.web`, weather.gov hosts only) or to the NWS alerts map when that is missing or a bare homepage. Wired into the state branch of `gather()` as `weather-alerts`. +6 tests. Live Texas probe: `weather-alerts` in sourcesUsed and "Flood Warning for Mason, TX" in the top 10.
 
+- Ticketmaster verified live: the key was saved as `.env.local.txt` and renamed to `.env.local` (gitignored). The Discovery API accepted the `YYYY-MM-DDTHH:mm:ssZ` dates and the `geoPoint` geohash: HTTP 200, 60 events within 25 km of Austin, 15 used (Moody Center, Stubb's, Emo's). Events carry no publish date, so they have `publishedAt` undefined. One event reached the Austin city top 10.
+- Slow first load fixed: `gather()` uses `settleJobs()` (`settle.ts`): GDELT is a slow source that gets 4 s after the fast sources finish, then the response goes out without it (its cache still fills for the next request). Austin city dropped from about 15-20 s to 5 s on a cold server (Lockhart nearby with widening: 9 s).
+- GDELT 429 handling: after a failure GDELT is not called for 3 minutes (`coolUntil`), failing fast without waiting in the 5.2 s queue. Responses missing a source (`partial`) are cached for 60 s instead of 15 min, so a transient failure heals quickly (`cached()` accepts a ttl function).
+- UI: scope pills and the Adjust link are at least 44 px (measured in the browser at 375 px: no touch target under 44 px, no horizontal overflow). Empty list with failed sources now says sources are not responding; the partial banner shows only when there are trends.
+- +10 tests (settle, cache ttl function, GDELT cooldown).
+
 ## In progress
 - Nothing.
 
 ## Next
-- Make tap targets at least 44 px (scope tabs 39 px, Adjust 19 px).
-- First load of a place is slow on a cold server (about 15-20 s): GDELT is queued with a 5.2 s gap. Consider returning local-feed results without waiting for GDELT.
 - Production currently has zero local feeds (none `checked`). Options: add open-license or government feeds with human-readable links, or later get written permission. State scope now has NWS alerts (see Done).
 
 ## Blocked
-- `TICKETMASTER_API_KEY` not supplied: live Ticketmaster call (date format `YYYY-MM-DDTHH:mm:ssZ`, `geoPoint`) not verified.
+- (Ticketmaster is no longer blocked: key supplied and verified, see Done.)
 - `NEWSCATCHER_API_KEY` not supplied: compare-news script skipped; local filter / Localized News plan inclusion unverified.
 
 ## Decisions
@@ -60,3 +64,4 @@
 - 2026-11-09 Production-mode server e2e (`next start`, unverified feeds off): Austin city returned no trends and sources [] (GDELT answered HTTP 429 at the time, so nothing else supplied data); Austin nearby 25 km returned only google-trends; state scope worked with the NWS row present (then removed). Gate unit tests pass. tsc, eslint clean; vitest 8 files passed / 1 skipped, 79 tests passed / 2 skipped.
 - Observed: GDELT answered HTTP 429 to this machine at about 20:48 and again at about 21:30 and 21:36 after repeated testing (not probed in between). With no local feeds in production, GDELT is the main local-news source, so its availability decides whether a place shows anything. Not solved.
 - 2026-11-09 State NWS alerts: tsc, eslint clean; vitest 8 files passed / 1 skipped, 85 tests passed / 2 skipped. Live Texas state probe (temporary test, not committed): sources google-trends, local-feeds, weather-alerts; gdelt failed (429). Not checked: that every alert office link resolves (one sample alert had only the weather.gov homepage as web). The state top 10 was mostly sports items from Google Trends.
+- 2026-11-09 Resilience and UI work: tsc clean; eslint clean (one unused import fixed); vitest 11 files passed / 1 skipped, 95 tests passed / 2 skipped. Live Ticketmaster probe (temporary test): OK items=15, raw call HTTP 200. Built server (feeds on via ALLOW_UNVERIFIED_FEEDS=true, GDELT in 429 cooldown): Austin city 200 in 5 s with local-feeds + ticketmaster, partial=true; Lockhart nearby 5 km 200 in 9 s. Browser at 375 px: no touch target under 44 px, no overflow. Not exercised visually: the empty-state message (no way to force an empty list), and screenshots remain unavailable. GDELT itself was still rate-limited, so the filtered GDELT output was not re-seen.
