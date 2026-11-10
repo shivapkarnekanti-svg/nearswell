@@ -36,8 +36,27 @@ interface GdeltArticle {
   language?: string;
 }
 
-/** Recent English-language articles that mention a place. */
-export function gdeltArticles(query: string, scope: ItemScope, limit = 25): Promise<Item[]> {
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** True when `term` appears in `title` as a whole word or phrase (case and accent insensitive). */
+export function titleMentions(title: string, term: string): boolean {
+  const t = fold(term).trim();
+  if (!t) return true;
+  const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(fold(title));
+}
+
+/**
+ * Recent English-language articles that mention a place. GDELT matches the query anywhere in the
+ * article text, so national stories that mention the place in passing come back too. When
+ * `mustMention` is set, only articles whose headline names it are kept.
+ */
+export async function gdeltArticles(query: string, scope: ItemScope, limit = 25, mustMention?: string): Promise<Item[]> {
+  const items = await gdeltRaw(query, scope, limit);
+  return mustMention ? items.filter((i) => titleMentions(i.title, mustMention)) : items;
+}
+
+function gdeltRaw(query: string, scope: ItemScope, limit: number): Promise<Item[]> {
   return cached(`gdelt:${query}`, 30 * MINUTE, () =>
     throttled(async () => {
       const q = encodeURIComponent(`${query} sourcelang:english`);

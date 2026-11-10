@@ -47,13 +47,13 @@ export async function gather(place: Place, scope: Scope, km: number): Promise<Ga
     const region = place.admin1 || place.country;
     newsGeo(region, "state");
     jobs.push({ name: "local-feeds", run: localFeeds(place, "state", km) });
-    jobs.push({ name: "gdelt", run: gdeltArticles(`"${region}" ${place.admin1 ? place.country : ""}`.trim(), "state") });
+    jobs.push({ name: "gdelt", run: gdeltArticles(`"${region}" ${place.admin1 ? place.country : ""}`.trim(), "state", 25, region) });
   } else if (scope === "city") {
     newsGeo(cityQuery(place), "local");
     jobs.push({ name: "local-feeds", run: localFeeds(place, "city", km) });
     jobs.push({ name: "weather-alerts", run: nwsAlerts(place.lat, place.lon, cc) });
     jobs.push({ name: "ticketmaster", run: ticketmasterEvents(place.lat, place.lon, 25) });
-    jobs.push({ name: "gdelt", run: gdeltArticles(`"${place.name}" ${place.admin1 || place.country}`, "local") });
+    jobs.push({ name: "gdelt", run: gdeltArticles(`"${place.name}" ${place.admin1 || place.country}`, "local", 25, place.name) });
   } else {
     // nearby: the town itself plus the biggest towns inside the radius
     const towns = [place, ...placesWithin(place.lat, place.lon, km, 5000, 6)].filter(
@@ -64,7 +64,7 @@ export async function gather(place: Place, scope: Scope, km: number): Promise<Ga
       // paid news APIs meter requests, so they only get the three biggest towns
       newsGeo(cityQuery(t), "local", dist, i < 3);
     });
-    jobs.push({ name: "gdelt", run: gdeltArticles(`"${place.name}" ${place.admin1 || place.country}`, "local") });
+    jobs.push({ name: "gdelt", run: gdeltArticles(`"${place.name}" ${place.admin1 || place.country}`, "local", 25, place.name) });
     jobs.push({ name: "local-feeds", run: localFeeds(place, "nearby", km) });
     jobs.push({ name: "weather-alerts", run: nwsAlerts(place.lat, place.lon, cc) });
     jobs.push({ name: "ticketmaster", run: ticketmasterEvents(place.lat, place.lon, km) });

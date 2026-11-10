@@ -10,11 +10,12 @@
 - Docs: README and `.env.example` updated.
 - Bug found in e2e and fixed: raw `&#039;` in feed titles; `rss.ts` now decodes entities (+1 test).
 
+- GDELT off-topic fix: `gdeltArticles(..., mustMention)` keeps only headlines that name the place (`titleMentions`: whole word, accent-insensitive), wired for state, city and nearby; +5 tests. Live Austin city probe: the Florida jet crash, UConn and Texas-Grambling stories are gone; 10 trends from local-feeds + gdelt. Tradeoff: GDELT stories that name only a suburb or neighborhood in the headline are dropped.
+
 ## In progress
 - Nothing.
 
 ## Next
-- Fix GDELT off-topic matches: city "Austin" gets national stories (Florida jet crash, UConn game) ranked first because they have many syndicated sources. Pre-existing `gdelt.ts` query behavior, not touched this session.
 - `feeds:check` does not flag stale feeds. `austin-monitor` returns 12 items but the newest is 369 days old, and it is the only feed with `termsStatus: "checked"`. Consider dropping it or adding a staleness limit.
 - Get written permission from the other 10 publishers, or drop their feeds, before launch.
 - Show the GDELT credit and link in the UI.
@@ -41,3 +42,4 @@
 - 2026-11-09 Quick e2e `RUN_LIVE=1 npx vitest run src/lib/live.smoke.test.ts`: 2/2 pass in 44s (Austin city, `local-feeds` in sourcesUsed; Lockhart nearby 5 km returns data).
 - 2026-11-09 Full e2e: `npm run build` OK (twice); `next start -p 3187` with `ENABLE_GOOGLE_NEWS=false` (port 3100 was already taken by another process, left alone). `/api/trends` for Austin city, Austin nearby 25 km and Lockhart nearby 5 km (widened to 60 km): HTTP 200, 10 trends each, `local-feeds` in sourcesUsed, no empty titles, no non-http(s) links, no raw entities after the fix. `/` and `/privacy` HTTP 200. UI not viewed in a browser.
 - Unverified: GDELT showed in `failedSources` on later calls (likely its 1 request per 5 s limit after repeated test calls; cause not confirmed). Ticketmaster and NWS were not exercised live (no key; NWS has no alerts to show unless active). With Google News on, results mixed in google-news.
+- 2026-11-09 After GDELT fix: tsc clean, eslint clean, full vitest 7 files passed / 1 skipped, 67 tests passed / 2 skipped. Live Austin city probe (temporary test, not committed) looked on-topic. Full build and server e2e not re-run after this change.
