@@ -166,7 +166,10 @@ button {
   padding: 10px 18px 0;
 }
 .pl {
-  padding: 13px 14px;
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
   border-radius: 22px;
   background: var(--pof);
   color: #fff;
@@ -193,11 +196,21 @@ button {
   padding: 4px 18px 0;
   font-size: var(--fs-s);
   color: var(--hd2);
-  min-height: 36px;
+  min-height: 44px;
 }
 .ul {
   text-decoration: underline;
   font-weight: 500;
+}
+/* the Adjust link in the area row: a full 44 px touch target without moving the text */
+.ar .ul {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-right: -8px;
+  padding: 0 8px;
 }
 .lk {
   color: var(--lk);

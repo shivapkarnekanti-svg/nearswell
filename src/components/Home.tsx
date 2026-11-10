@@ -116,7 +116,7 @@ export function Home({ ctx }: { ctx: Ctx }) {
             </div>
           </div>
         )}
-        {data?.partial && !error && (
+        {data?.partial && !error && trends.length > 0 && (
           <div className="nt">Some sources didn&apos;t respond, so this list may be thinner than usual.</div>
         )}
 
@@ -143,7 +143,7 @@ export function Home({ ctx }: { ctx: Ctx }) {
 
         {!loading && trends.length === 0 && !error && (
           <div className="nt" style={{ textAlign: "center", padding: "30px 10px" }}>
-            Nothing trending here yet.{" "}
+            {data?.partial ? "Some of our news sources aren't responding right now. Please try again in a minute." : "Nothing trending here yet."}{" "}
             {nearby && (
               <button className="ul lk" onClick={() => ctx.openSheet("area")}>
                 Try a wider area
