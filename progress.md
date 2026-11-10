@@ -12,13 +12,14 @@
 
 - GDELT off-topic fix: `gdeltArticles(..., mustMention)` keeps only headlines that name the place (`titleMentions`: whole word, accent-insensitive), wired for state, city and nearby; +5 tests. Live Austin city probe: the Florida jet crash, UConn and Texas-Grambling stories are gone; 10 trends from local-feeds + gdelt. Tradeoff: GDELT stories that name only a suburb or neighborhood in the headline are dropped.
 
+- Staleness: `feeds:check` flags STALE feeds (newest item over 30 days, `--max-age-days=N`) and exits 1; `localFeeds` drops items older than 7 days (undated kept); frozen `austin-monitor` row removed from `data/feeds.json` (10 feeds left). +1 test.
+- GDELT credit and link added to the privacy page ("Where trends come from"); the source list there now matches the production stack (no Google News). README updated.
+
 ## In progress
 - Nothing.
 
 ## Next
-- `feeds:check` does not flag stale feeds. `austin-monitor` returns 12 items but the newest is 369 days old, and it is the only feed with `termsStatus: "checked"`. Consider dropping it or adding a staleness limit.
-- Get written permission from the other 10 publishers, or drop their feeds, before launch.
-- Show the GDELT credit and link in the UI.
+- Get written permission from the 10 publishers, or drop their feeds, before launch (none is `checked` now).
 
 ## Blocked
 - `TICKETMASTER_API_KEY` not supplied: live Ticketmaster call (date format `YYYY-MM-DDTHH:mm:ssZ`, `geoPoint`) not verified.
@@ -29,8 +30,8 @@
 - Work stays in the nested folder `nearswell/`; files not moved.
 
 ## Feed terms (unverified unless stated)
-- austin-monitor: CHECKED (judgment call). Republishing guidelines say free to read and republish with credit and link; no selling or ads against the story, no syndication platforms, no scraping. Headline use not named; treated as a subset. Re-check if Nearswell monetizes.
-- All other 10 feeds (kxan, kvue, wfaa, kut, nbcdfw, fox4, cbs-texas, dmagazine, dallas-observer, texas-tribune): unverified. Terms are personal/non-commercial use only, or no terms found, or the terms page returned 403/404 to automated fetch. No explicit permission found.
+- austin-monitor: REMOVED 2026-11-09. Its republishing guidelines allowed credited republishing (judgment call on headlines), but the feed is frozen at the source (last build 12 Nov 2025). Re-add if it resumes.
+- All 10 remaining feeds (kxan, kvue, wfaa, kut, nbcdfw, fox4, cbs-texas, dmagazine, dallas-observer, texas-tribune): unverified. Terms are personal/non-commercial use only, or no terms found, or the terms page returned 403/404 to automated fetch. No explicit permission found.
 - GDELT (https://www.gdeltproject.org/about.html): commercial use allowed, no fee; any use or redistribution must credit the GDELT Project and link to https://www.gdeltproject.org/. Reported by a subagent, read once; not independently re-read.
 
 ## Verification log
@@ -43,3 +44,4 @@
 - 2026-11-09 Full e2e: `npm run build` OK (twice); `next start -p 3187` with `ENABLE_GOOGLE_NEWS=false` (port 3100 was already taken by another process, left alone). `/api/trends` for Austin city, Austin nearby 25 km and Lockhart nearby 5 km (widened to 60 km): HTTP 200, 10 trends each, `local-feeds` in sourcesUsed, no empty titles, no non-http(s) links, no raw entities after the fix. `/` and `/privacy` HTTP 200. UI not viewed in a browser.
 - Unverified: GDELT showed in `failedSources` on later calls (likely its 1 request per 5 s limit after repeated test calls; cause not confirmed). Ticketmaster and NWS were not exercised live (no key; NWS has no alerts to show unless active). With Google News on, results mixed in google-news.
 - 2026-11-09 After GDELT fix: tsc clean, eslint clean, full vitest 7 files passed / 1 skipped, 67 tests passed / 2 skipped. Live Austin city probe (temporary test, not committed) looked on-topic. Full build and server e2e not re-run after this change.
+- 2026-11-09 After steps 1-3: tsc clean, eslint clean, vitest 7 files passed / 1 skipped, 68 tests passed / 2 skipped. `feeds:check` 10/10 ok, exit 0; with `--max-age-days=0.1` it printed STALE rows and exited 1. `npm run build` OK. Server e2e (`ENABLE_GOOGLE_NEWS=false`, port 3187): Austin city, Austin nearby 25 km and Lockhart nearby 5 km all HTTP 200 with 10 trends, local-feeds in sourcesUsed, no bad titles or links; `/` and `/privacy` 200; privacy HTML contains the GDELT link and credit. GDELT showed as failed on all three calls because it answered HTTP 429 (confirmed with a direct request): temporary rate limit from repeated testing, not a code fault; the GDELT-filtered output was last seen working in the earlier probe. UI not viewed in a browser.

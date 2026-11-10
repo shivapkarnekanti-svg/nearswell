@@ -15,8 +15,14 @@ export default function Privacy() {
       </p>
       <h2 className="sh">Where trends come from</h2>
       <p>
-        Public news headlines (Google News, GDELT) and search trends (Google Trends), grouped by story. We link to the original articles and do not copy them. Every headline passes an
-        automatic family-safe filter before you see it.
+        Public news headlines from local news outlets and from the{" "}
+        <a className="ul lk" href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>, weather alerts from the US National Weather Service, local events
+        from Ticketmaster, and search trends from Google Trends, grouped by story. We show the headline, the publisher and a link to the original article, and we do not copy the articles.
+        Every headline passes an automatic family-safe filter before you see it.
+      </p>
+      <p>
+        News coverage data courtesy of the{" "}
+        <a className="ul lk" href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>.
       </p>
       <h2 className="sh">Place data</h2>
       <p>
