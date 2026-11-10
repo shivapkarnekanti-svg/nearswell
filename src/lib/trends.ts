@@ -29,12 +29,15 @@ function areaLabel(place: Place, scope: Scope, km: number): string {
   return place.country;
 }
 
+const PARTIAL_TTL_MS = 60_000;
+
 /** Top trends for a position and scope. Cached per ~5 km cell so many users cost one fetch. */
 export function getTrends(q: TrendsQuery): Promise<TrendsResponse | null> {
   const lat = snap(q.lat);
   const lon = snap(q.lon);
   const key = `trends:${lat}:${lon}:${q.scope}:${q.km}:${q.sensitive}:${q.widen}`;
-  return cached(key, 15 * MINUTE, async () => {
+  // A result missing a source is kept for a minute only, so a transient failure heals quickly.
+  return cached(key, (r) => (r?.partial ? PARTIAL_TTL_MS : 15 * MINUTE), async () => {
     const place = nearestPlace(lat, lon);
     if (!place) return null;
 

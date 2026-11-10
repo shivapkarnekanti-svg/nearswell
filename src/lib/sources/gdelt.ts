@@ -22,6 +22,17 @@ function throttled<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
+// After a failure (a 429 rate limit shows up as a non-OK or non-JSON reply) stop calling GDELT for a
+// while: every extra request during a cooldown only extends the block.
+const COOLDOWN_MS = 3 * 60_000;
+let coolUntil = 0;
+
+/** Test helper. */
+export function _resetGdelt(): void {
+  coolUntil = 0;
+  lastAt = 0;
+}
+
 function parseSeen(s: string): number | undefined {
   // "20261110T010000Z"
   const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(s);
@@ -57,18 +68,25 @@ export async function gdeltArticles(query: string, scope: ItemScope, limit = 25,
 }
 
 function gdeltRaw(query: string, scope: ItemScope, limit: number): Promise<Item[]> {
-  return cached(`gdelt:${query}`, 30 * MINUTE, () =>
-    throttled(async () => {
+  return cached(`gdelt:${query}`, 30 * MINUTE, () => {
+    // Fail fast during a cooldown instead of waiting in the 5 s queue first.
+    if (Date.now() < coolUntil) return Promise.reject(new Error("gdelt cooling down after a failure"));
+    return throttled(async () => {
+      if (Date.now() < coolUntil) throw new Error("gdelt cooling down after a failure");
       const q = encodeURIComponent(`${query} sourcelang:english`);
       const body = await fetchText(
         `https://api.gdeltproject.org/api/v2/doc/doc?query=${q}&mode=artlist&format=json&maxrecords=${limit}&timespan=1d&sort=datedesc`,
         20_000,
       );
-      if (!body) throw new Error("gdelt unavailable");
+      if (!body) {
+        coolUntil = Date.now() + COOLDOWN_MS;
+        throw new Error("gdelt unavailable");
+      }
       let data: { articles?: GdeltArticle[] };
       try {
         data = JSON.parse(body);
       } catch {
+        coolUntil = Date.now() + COOLDOWN_MS;
         throw new Error("gdelt rate-limited or returned non-JSON");
       }
       return (data.articles ?? [])
@@ -84,6 +102,6 @@ function gdeltRaw(query: string, scope: ItemScope, limit: number): Promise<Item[
             weight: 0.8,
           }),
         );
-    }),
-  );
+    });
+  });
 }

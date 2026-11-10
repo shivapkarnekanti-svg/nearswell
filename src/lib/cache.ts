@@ -11,7 +11,8 @@ const store = new Map<string, Entry>();
 const inflight = new Map<string, Promise<unknown>>();
 const MAX_ENTRIES = 500;
 
-export async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+/** `ttlMs` may be a function of the loaded value, e.g. to keep a partial result for less time. */
+export async function cached<T>(key: string, ttlMs: number | ((value: T) => number), load: () => Promise<T>): Promise<T> {
   const hit = store.get(key);
   if (hit && hit.expires > Date.now()) return hit.value as T;
 
@@ -24,7 +25,7 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
         const oldest = store.keys().next().value;
         if (oldest !== undefined) store.delete(oldest);
       }
-      store.set(key, { value, expires: Date.now() + ttlMs });
+      store.set(key, { value, expires: Date.now() + (typeof ttlMs === "function" ? ttlMs(value) : ttlMs) });
       return value;
     })
     .finally(() => inflight.delete(key));
