@@ -14,8 +14,8 @@ const BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
 
 /** Standard geohash. The API's `latlong` filter is deprecated in favour of `geoPoint` (a geohash). */
 export function geohash(lat: number, lon: number, precision = 7): string {
-  let latR: [number, number] = [-90, 90];
-  let lonR: [number, number] = [-180, 180];
+  const latR: [number, number] = [-90, 90];
+  const lonR: [number, number] = [-180, 180];
   let hash = "";
   let bits = 0;
   let ch = 0;
