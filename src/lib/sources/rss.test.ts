@@ -40,6 +40,11 @@ describe("parseFeed RSS", () => {
     expect(parseFeed(body, opts)[0].title).toBe("Big storm tonight");
   });
 
+  it("decodes numeric and named entities left in titles", () => {
+    const body = `<rss><channel><item><title>Texas&#039; &#x27;big-game&#x27; &amp; &rsquo;hunter&rsquo; &bogus;</title><link>https://a.com/1</link></item></channel></rss>`;
+    expect(parseFeed(body, opts)[0].title).toBe("Texas' 'big-game' & ’hunter’ &bogus;");
+  });
+
   it("drops rows with a missing, empty or non-http(s) url", () => {
     const body = `<rss><channel>
       <item><title>Good</title><link>https://a.com/1</link></item>

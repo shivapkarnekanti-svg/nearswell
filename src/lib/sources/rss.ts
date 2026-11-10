@@ -12,9 +12,18 @@ export interface FeedOptions {
 
 type Node = Record<string, unknown>;
 
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—" };
+
+/** Decode numeric and common named entities that survive XML parsing (some feeds double-encode, e.g. `&#039;`). */
+const decodeEntities = (s: string) =>
+  s.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z]+));/g, (m, dec, hex, name) => {
+    if (name) return NAMED[name] ?? m;
+    const cp = dec ? parseInt(dec, 10) : parseInt(hex, 16);
+    return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+  });
+
 const clean = (s: string) =>
-  s
-    .replace(/<[^>]*>/g, " ")
+  decodeEntities(s.replace(/<[^>]*>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
 
