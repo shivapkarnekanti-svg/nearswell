@@ -116,6 +116,19 @@ describe("localFeeds", () => {
     expect(await localFeeds(austin, "city", 25, [feed({ id: "empty-feed", city: "Austin", ...AUSTIN })])).toEqual([]);
   });
 
+  it("drops items older than 7 days but keeps undated ones", async () => {
+    const day = 24 * 3_600_000;
+    const stamp = (ms: number) => new Date(Date.now() - ms).toUTCString();
+    const body = `<rss><channel>
+      <item><title>Fresh</title><link>https://example.com/fresh</link><pubDate>${stamp(2 * 3_600_000)}</pubDate></item>
+      <item><title>Old</title><link>https://example.com/old</link><pubDate>${stamp(30 * day)}</pubDate></item>
+      <item><title>Undated</title><link>https://example.com/undated</link></item>
+    </channel></rss>`;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body)));
+    const items = await localFeeds(austin, "city", 25, [feed({ id: "age-test", city: "Austin", ...AUSTIN })]);
+    expect(items.map((i) => i.title).sort()).toEqual(["Fresh", "Undated"]);
+  });
+
   it("caps each feed at 15 items", async () => {
     const many = `<rss><channel>${Array.from({ length: 20 }, (_, i) => `<item><title>T${i}</title><link>https://example.com/${i}</link></item>`).join("")}</channel></rss>`;
     vi.stubGlobal("fetch", vi.fn(async () => new Response(many)));

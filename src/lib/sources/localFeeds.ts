@@ -24,6 +24,8 @@ export interface Feed {
 // many km (or the user's radius when that is larger).
 const METRO_KM = 30;
 const PER_FEED = 15;
+// A frozen or archive feed must not surface old stories as "trends". Items without a date are kept.
+const MAX_AGE_MS = 7 * 24 * 3_600_000;
 const WEIGHT: Record<Feed["kind"], number> = { news: 1, tv: 1, radio: 1, gov: 1.2, police: 1 };
 
 let registry: Feed[] | null = null;
@@ -57,6 +59,7 @@ export async function localFeeds(place: Place, scope: Scope, km: number, feeds: 
   const picked = selectFeeds(feeds, place, scope, km);
   if (picked.length === 0) return [];
 
+  const now = Date.now();
   const results = await Promise.allSettled(
     picked.map(({ feed, distanceKm }) =>
       cached(`feed:${feed.id}`, 15 * MINUTE, () =>
@@ -65,7 +68,12 @@ export async function localFeeds(place: Place, scope: Scope, km: number, feeds: 
           source: feed.name,
           weight: WEIGHT[feed.kind],
         }),
-      ).then((items) => items.slice(0, PER_FEED).map((i) => ({ ...i, distanceKm }))),
+      ).then((items) =>
+        items
+          .filter((i) => i.publishedAt === undefined || now - i.publishedAt <= MAX_AGE_MS)
+          .slice(0, PER_FEED)
+          .map((i) => ({ ...i, distanceKm })),
+      ),
     ),
   );
 
